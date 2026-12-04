@@ -55,6 +55,7 @@ All positions are measured from the **calibrated spot** (where the participant s
 | `endBehaviour` | **Stop Then Vanish**, **Stop And Stay** (stays until the next trial) or **Walk Past Then Vanish** | – |
 | `holdTime` | Seconds it stays after stopping | `2` |
 | `walkPastDistance` | For walk-past trials: how far behind the participant it keeps walking | `2` |
+| `footsteps` | Play footstep sounds while this character walks | `true` |
 | `characterPrefab` | Empty = cube, or drag in a 3D model | – |
 | `cubeColor`, `cubeSize` | Cube colour and size (width, height, depth in m) | `0.45, 1.75, 0.3` |
 | `scale` | Size multiplier for the cube or model | `1.25` = 25 % bigger |
@@ -62,6 +63,8 @@ All positions are measured from the **calibrated spot** (where the participant s
 | `modelRotationOffset` | Rotates the model, e.g. `0, 180, 0` if it faces backwards | – |
 
 **To make a character walk past the participant:** set `endBehaviour` to *Walk Past Then Vanish* and set a non-zero `lateralOffset`, otherwise it walks straight through them. Walk-past trials ignore `stopDistance` and `holdTime`.
+
+**Footsteps.** While a character walks, a looping 3D concrete-footstep sound (`Resources/ApproachStudyFootsteps.mp3`) plays from its position and stops when it stops or vanishes. Its rate follows the walking speed. Switch it off for all trials, change the clip, volume or distances under **Footsteps** on the Experiment Controller, or untick `footsteps` on a single trial.
 
 **Check the room.** The character doesn't avoid furniture, and passthrough doesn't hide it behind real objects. Make sure there's free space of `startDistance` in front of the spot, plus `walkPastDistance` behind it for walk-past trials.
 

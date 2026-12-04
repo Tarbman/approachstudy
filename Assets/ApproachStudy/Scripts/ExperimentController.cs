@@ -60,6 +60,19 @@ namespace ApproachStudy
         [Tooltip("Unlit material for the status panel background.")]
         public Material panelMaterial;
 
+        [Header("Footsteps")]
+        [Tooltip("Play a 3D footstep sound from the character while it walks. Can be switched off per trial too.")]
+        public bool playFootsteps = true;
+        [Tooltip("Looping footstep sound. Leave empty to use Resources/ApproachStudyFootsteps (concrete footsteps).")]
+        public AudioClip footstepClip;
+        [Range(0f, 1f)] public float footstepVolume = 0.8f;
+        [Tooltip("Walking speed (m/s) at which the clip plays at its normal rate. Faster/slower characters play it faster/slower.")]
+        [Min(0.1f)] public float footstepReferenceSpeed = 1.3f;
+        [Tooltip("Within this distance (m) the footsteps are at full volume; further away they fade with distance.")]
+        [Min(0.1f)] public float footstepMinDistance = 1f;
+        [Tooltip("Beyond this distance (m) the footsteps stop getting quieter.")]
+        [Min(0.2f)] public float footstepMaxDistance = 20f;
+
         [Header("Display")]
         public bool showStatusPanel = true;
         [Tooltip("Hide the status panel while a character is walking so the participant isn't distracted.")]
@@ -477,6 +490,13 @@ namespace ApproachStudy
                 : target + dir * Mathf.Min(def.stopDistance, def.startDistance);
 
             _character = ApproachCharacter.Spawn(def, start, end, characterMaterial);
+            if (playFootsteps && def.footsteps)
+            {
+                if (footstepClip == null) footstepClip = Resources.Load<AudioClip>("ApproachStudyFootsteps");
+                if (footstepClip != null)
+                    _character.SetupFootsteps(footstepClip, footstepVolume, footstepReferenceSpeed,
+                        footstepMinDistance, Mathf.Max(footstepMaxDistance, footstepMinDistance + 0.1f));
+            }
 
             _ctx = new TrialContext
             {

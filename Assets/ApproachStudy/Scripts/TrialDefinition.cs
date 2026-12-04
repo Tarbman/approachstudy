@@ -76,6 +76,10 @@ namespace ApproachStudy
         [Tooltip("For Walk Past Then Vanish: how far past the participant it keeps walking (metres).")]
         [Min(0f)] public float walkPastDistance = 2f;
 
+        [Header("Sound")]
+        [Tooltip("Play footstep sounds while this character walks (also needs Play Footsteps on the Experiment Controller).")]
+        public bool footsteps = true;
+
         public string ModelName => characterPrefab != null ? characterPrefab.name : "Cube";
 
         public TrialDefinition Clone() => (TrialDefinition)MemberwiseClone();

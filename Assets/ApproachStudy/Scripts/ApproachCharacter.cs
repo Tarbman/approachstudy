@@ -24,6 +24,7 @@ namespace ApproachStudy
         float _timer;
         Animator _animator;
         bool _animatorHasSpeed;
+        AudioSource _footsteps;
 
         /// <summary>Creates the character standing at <paramref name="start"/>, ready to walk to <paramref name="end"/>.</summary>
         public static ApproachCharacter Spawn(TrialDefinition def, Vector3 start, Vector3 end, Material cubeMaterial = null)
@@ -97,6 +98,7 @@ namespace ApproachStudy
                     {
                         CurrentPhase = Phase.Walking;
                         SetAnimatorSpeed(_def.speed);
+                        SetFootsteps(true);
                     }
                     break;
 
@@ -105,6 +107,7 @@ namespace ApproachStudy
                     if ((transform.position - PathEnd).sqrMagnitude < 1e-8f)
                     {
                         SetAnimatorSpeed(0f);
+                        SetFootsteps(false);
                         if (_def.endBehaviour == EndBehaviour.WalkPastThenVanish)
                         {
                             Finish(hide: true);
@@ -133,7 +136,44 @@ namespace ApproachStudy
         public void SetVisible(bool visible)
         {
             IsVisible = visible;
+            if (!visible) SetFootsteps(false);
             foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = visible;
+        }
+
+        /// <summary>
+        /// Adds a looping, fully 3D footstep sound at the character's feet. It plays only while the character walks,
+        /// and its rate follows the walking speed (speed / <paramref name="referenceSpeed"/>).
+        /// </summary>
+        public void SetupFootsteps(AudioClip clip, float volume, float referenceSpeed, float minDistance, float maxDistance)
+        {
+            if (clip == null) return;
+            if (_footsteps == null) _footsteps = gameObject.AddComponent<AudioSource>();
+            _footsteps.clip = clip;
+            _footsteps.loop = true;
+            _footsteps.playOnAwake = false;
+            _footsteps.volume = volume;
+            _footsteps.pitch = Mathf.Clamp(_def.speed / Mathf.Max(0.1f, referenceSpeed), 0.5f, 2f);
+            _footsteps.spatialBlend = 1f;
+            _footsteps.rolloffMode = AudioRolloffMode.Logarithmic;
+            _footsteps.minDistance = minDistance;
+            _footsteps.maxDistance = maxDistance;
+            _footsteps.dopplerLevel = 0f;
+            if (CurrentPhase == Phase.Walking) SetFootsteps(true);
+        }
+
+        void SetFootsteps(bool on)
+        {
+            if (_footsteps == null) return;
+            if (on && !_footsteps.isPlaying)
+            {
+                // Start somewhere random in the clip so trials don't all sound identical.
+                _footsteps.time = Random.Range(0f, _footsteps.clip.length * 0.9f);
+                _footsteps.Play();
+            }
+            else if (!on && _footsteps.isPlaying)
+            {
+                _footsteps.Stop();
+            }
         }
 
         void SetAnimatorSpeed(float value)
