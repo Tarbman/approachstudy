@@ -128,6 +128,10 @@ Android/data/<package name>/files/ApproachStudy/P003_2026-11-20_10-15-02/
 
 To copy it, connect the Quest to a computer with USB and allow file access in the headset. On Windows, browse to *Quest 3 › Internal shared storage › Android › data*. On Mac, use Android File Transfer or `adb pull`. Runs in the Unity Editor are saved on your computer; open them with **Tools > Approach Study > Open Data Folder**.
 
+On Quest profiles where Android blocks normal file browsers from the app's `Android/data` folder, use a Development Build with the export helper. It copies sessions to private app storage when the app opens and after a session ends. The helper does not automatically delete sessions; the original logs and private copies remain until manually removed or the app data is cleared. Keep an eye on available device storage. With the Quest connected and the Development Build open on the profile that ran the study, run `python3 Tools/export-quest-sessions.py --user-id 10` on macOS, or `py Tools/export-quest-sessions.py --user-id 10` on Windows. Replace `10` with that profile's Android user ID (`adb shell am get-current-user`). The script saves a timestamped archive on the computer's Desktop and pushes a copy to profile 0's `Download` folder, visible to SideQuest. It uses ADB and does not upload data to a network service. Computer and SideQuest copies are not automatically deleted.
+
+See the [Quest session log export guide](./docs/quest-session-log-export.md) for setup, profile selection, and troubleshooting.
+
 | File | Contents |
 | --- | --- |
 | `trials.csv` | **One row per trial**: every setting plus the summary measures below. Start your analysis here |

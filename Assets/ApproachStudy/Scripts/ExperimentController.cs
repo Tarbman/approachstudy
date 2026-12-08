@@ -188,7 +188,35 @@ namespace ApproachStudy
             _mainAction?.Disable(); _abortAction?.Disable(); _recalAction?.Disable(); _panelAction?.Disable(); _stickAction?.Disable();
         }
 
-        void Start() => SubscribeTrackingEvents();
+        void Start()
+        {
+            ExportSessionsForDevelopmentBuild();
+            SubscribeTrackingEvents();
+        }
+
+        void ExportSessionsForDevelopmentBuild()
+        {
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && !UNITY_EDITOR
+            try
+            {
+                string exportPath = DebugSessionExporter.CopyExistingSessionsToPrivateStorage();
+                if (!string.IsNullOrEmpty(exportPath))
+                    Debug.Log($"[ApproachStudy] Copied session files to {exportPath}");
+            }
+            catch (System.IO.IOException e)
+            {
+                Debug.LogException(e, this);
+            }
+            catch (System.UnauthorizedAccessException e)
+            {
+                Debug.LogException(e, this);
+            }
+            catch (AndroidJavaException e)
+            {
+                Debug.LogException(e, this);
+            }
+#endif
+        }
 
         void OnDestroy()
         {
@@ -586,6 +614,7 @@ namespace ApproachStudy
                 _logger.LogEvent(participantNumber, "session_end", $"completed={Mathf.Min(_seqPos, _order.Count)} of {_order.Count}");
                 _logger.EndSession();
                 _logger = null;
+                ExportSessionsForDevelopmentBuild();
             }
             _state = State.Finished;
             Buzz(UnityEngine.XR.XRNode.RightHand, 0.6f, 0.4f);
